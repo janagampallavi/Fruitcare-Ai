@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FruitCare AI — Smart Fruit Plant Scanner &amp; Encyclopedia</title>
+  <meta
+    name="description"
+    content="Scan or upload any fruit plant or tree to discover scientific & local names, diseases, organic remedies, health benefits, growing guides, and innovative farming ideas."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#scanner" class="brand" data-nav="scanner" aria-label="FruitCare AI Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <path d="M14 24C14 14.5 21 9 24.5 6.5C15 5 8 9.5 6.5 19C8 19.8 11 21 14 24Z" fill="currentColor" opacity="0.22"/>
+            <path d="M14 24C14 14.5 21 9 24.5 6.5C15 5 8 9.5 6.5 19C8 19.8 11 21 14 24Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M14 24C14 18 16.5 13.5 20.5 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="8.5" cy="9.5" r="3" fill="#f59e0b"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>FruitCare <em>AI</em></strong>
+          <small>Botanical Intelligence</small>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-btn active" data-nav="scanner">
+          <span class="nav-ico" aria-hidden="true">📷</span> Scan Plant
+        </button>
+        <button type="button" class="nav-btn" data-nav="library">
+          <span class="nav-ico" aria-hidden="true">🌿</span> Explore
+        </button>
+        <button type="button" class="nav-btn" data-nav="diseases">
+          <span class="nav-ico" aria-hidden="true">🩺</span> Disease Lab
+        </button>
+        <button type="button" class="nav-btn" data-nav="calendar">
+          <span class="nav-ico" aria-hidden="true">📅</span> Calendar
+        </button>
+        <button type="button" class="nav-btn" data-nav="ideas">
+          <span class="nav-ico" aria-hidden="true">💡</span> Ideas Hub
+        </button>
+        <button type="button" class="nav-btn" data-nav="compare">
+          <span class="nav-ico" aria-hidden="true">⚖️</span> Compare
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="status-pill" id="apiStatusBtn" title="Backend connection status — click for settings" type="button">
+          <span class="status-dot offline" id="apiStatusDot"></span>
+          <span class="hide-sm" id="apiStatusText">Offline</span>
+        </button>
+        <button type="button" class="icon-pill" id="openSavedBtn" title="Saved Plants &amp; Scan History" aria-label="Open saved plants and scan history">
+          <span>🔖</span>
+          <span class="hide-sm">Saved</span>
+          <span class="badge-count" id="savedCount">0</span>
+        </button>
+        <button type="button" class="icon-btn" id="openSettingsBtn" title="AI Integration Settings" aria-label="Open AI integration settings">
+          ⚙️
+        </button>
+        <button type="button" class="icon-btn" id="themeToggle" title="Toggle Dark/Light Theme" aria-label="Toggle color theme">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- ==================== VIEW 1: SCANNER ==================== -->
+    <section id="view-scanner" class="view active" aria-labelledby="scanner-heading">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow">🌱 Smart Fruit Plant Companion · Bilingual Names</span>
+            <h1 id="scanner-heading">
+              Scan any fruit plant.<br />
+              <span>Unlock everything about it.</span>
+            </h1>
+            <p class="hero-lead">
+              Upload a photo or use your live camera to uncover scientific &amp; local names,
+              diseases with organic remedies, health benefits, growing guides, and creative
+              business or gardening ideas.
+            </p>
+            <div class="hero-stats">
+              <div class="stat-item">
+                <strong id="statPlantsCount">20</strong>
+                <span>Fruit Species</span>
+              </div>
+              <div class="stat-item">
+                <strong id="statDiseasesCount">50+</strong>
+                <span>Diseases &amp; Cures</span>
+              </div>
+              <div class="stat-item">
+                <strong>EN · తె</strong>
+                <span>Local Names</span>
+              </div>
+              <div class="stat-item">
+                <strong>100%</strong>
+                <span>Offline Ready</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Scan Card -->
+          <div class="scanner-card">
+            <div class="mode-switch" role="tablist" aria-label="Scan mode">
+              <button type="button" class="mode-tab active" data-scan-mode="upload" role="tab" aria-selected="true">
+                📁 Upload Image
+              </button>
+              <button type="button" class="mode-tab" data-scan-mode="camera" role="tab" aria-selected="false">
+                🎥 Live Camera
+              </button>
+            </div>
+
+            <!-- Upload Panel -->
+            <div id="uploadPanel" class="scan-panel active">
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop or select a fruit plant image to scan">
+                <input type="file" id="fileInput" accept="image/*" hidden />
+                <div class="dropzone-idle" id="dropzoneIdle">
+                  <div class="drop-icon">📸</div>
+                  <h3>Drop a leaf, fruit, or tree photo here</h3>
+                  <p>Supports JPG, PNG, WebP · or click to browse files</p>
+                  <button type="button" class="btn btn-primary" id="browseBtn">Choose Photo</button>
+                </div>
+
+                <div class="preview-stage hidden" id="previewStage">
+                  <img id="previewImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Uploaded plant preview" />
+                  <div class="scan-overlay hidden" id="scanOverlay">
+                    <div class="scan-frame">
+                      <span class="corner tl"></span>
+                      <span class="corner tr"></span>
+                      <span class="corner bl"></span>
+                      <span class="corner br"></span>
+                      <div class="scan-line"></div>
+                    </div>
+                    <div class="scan-status-pill" id="scanStatusText">Analyzing leaf veins &amp; texture…</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="scan-controls hidden" id="previewControls">
+                <button type="button" class="btn btn-primary" id="analyzeAgainBtn">🔍 Re-Scan Photo</button>
+                <button type="button" class="btn btn-ghost" id="clearPhotoBtn">✕ Clear</button>
+              </div>
+            </div>
+
+            <!-- Camera Panel -->
+            <div id="cameraPanel" class="scan-panel">
+              <div class="camera-box">
+                <video id="cameraVideo" autoplay playsinline muted></video>
+                <canvas id="cameraCanvas" hidden></canvas>
+                <div class="camera-reticle">
+                  <span class="corner tl"></span>
+                  <span class="corner tr"></span>
+                  <span class="corner bl"></span>
+                  <span class="corner br"></span>
+                </div>
+                <div class="camera-placeholder" id="cameraPlaceholder">
+                  <div class="drop-icon">🎥</div>
+                  <p>Allow camera access to scan a plant live</p>
+                  <button type="button" class="btn btn-primary" id="startCameraBtn">Start Camera</button>
+                </div>
+              </div>
+              <div class="scan-controls hidden" id="cameraControls">
+                <button type="button" class="btn btn-accent" id="captureBtn">● Capture &amp; Identify</button>
+                <button type="button" class="btn btn-ghost" id="stopCameraBtn">Stop Camera</button>
+              </div>
+            </div>
+
+            <div class="quick-try">
+              <span class="quick-label">Try an instant demo scan:</span>
+              <div class="quick-chips" id="quickDemoChips"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Dashboard -->
+        <div id="resultSection" class="result-section hidden" aria-live="polite"></div>
+
+        <!-- Curiosity Highlight Strip (visible before or below result) -->
+        <div class="curiosity-banner" id="funFactBanner">
+          <div class="curiosity-badge">✨ Did You Know?</div>
+          <p class="curiosity-text" id="funFactText"></p>
+          <button class="btn btn-ghost btn-sm" id="nextFactBtn" type="button">Next Fact →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: EXPLORE LIBRARY ==================== -->
+    <section id="view-library" class="view" aria-labelledby="library-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Botanical Encyclopedia</span>
+            <h2 id="library-heading">Explore Fruit Plants &amp; Trees</h2>
+            <p>Search by English name, Telugu name, scientific name, disease, or useful feature.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-primary btn-sm" id="openAddPlantBtn" type="button">➕ Add Custom Plant</button>
+            <button class="btn btn-ghost btn-sm" id="exportCsvBtn" type="button">⬇️ Export CSV</button>
+            <button class="btn btn-ghost btn-sm" id="exportAllJsonBtn" type="button">📦 Export Dataset</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-box">
+            <span class="search-ico" aria-hidden="true">🔎</span>
+            <input
+              type="search"
+              id="librarySearch"
+              placeholder="Search e.g. Mango, మామిడి, Vitamin C, Mangifera, Powdery Mildew…"
+              aria-label="Search fruit plants"
+            />
+          </div>
+          <div class="filter-chips" id="categoryFilters">
+            <button type="button" class="chip active" data-cat="all">All</button>
+            <button type="button" class="chip" data-cat="tropical">Tropical</button>
+            <button type="button" class="chip" data-cat="arid">Dry / Arid</button>
+            <button type="button" class="chip" data-cat="citrus">Citrus</button>
+            <button type="button" class="chip" data-cat="berry">Berry &amp; Vine</button>
+            <button type="button" class="chip" data-cat="temperate">Temperate</button>
+            <button type="button" class="chip" data-cat="pot">🪴 Pot-Friendly</button>
+          </div>
+        </div>
+
+        <div class="plant-grid" id="libraryGrid"></div>
+        <div class="empty-state hidden" id="libraryEmpty">
+          <p>No plants matched your search. Try clearing filters or searching another keyword.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: DISEASE LAB ==================== -->
+    <section id="view-diseases" class="view" aria-labelledby="diseases-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Quick Symptom Checker</span>
+            <h2 id="diseases-heading">Plant Disease Diagnostic Lab</h2>
+            <p>Select one or more symptoms you spot on leaves, stems, or fruits to find likely issues and safe remedies.</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="clearSymptomsBtn" type="button">Clear Selection</button>
+        </div>
+
+        <div class="symptom-grid" id="symptomGrid"></div>
+
+        <div class="results-meta" id="diseaseMatchCount"></div>
+        <div class="disease-results-grid" id="diseaseResults"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3B: SEASONAL CALENDAR ==================== -->
+    <section id="view-calendar" class="view" aria-labelledby="calendar-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Month-by-Month Planner</span>
+            <h2 id="calendar-heading">Seasonal Fruit Calendar</h2>
+            <p>Pick any month to see the best fruits to plant, harvest, and care for across tropical &amp; Indian seasons.</p>
+          </div>
+        </div>
+
+        <div class="month-strip" id="monthStrip" role="tablist" aria-label="Select month"></div>
+        <div class="calendar-board" id="calendarBoard"></div>
+
+        <div class="nutrition-leader-wrap">
+          <div class="section-head section-head-compact">
+            <div>
+              <h3 class="subhead-md">🥗 Nutrition Dataset Explorer (per 100g)</h3>
+              <p class="subhead-note">Compare real vitamin, fiber, sugar &amp; glycemic values across all fruit species.</p>
+            </div>
+            <select id="nutritionSort" class="sort-select" aria-label="Sort nutrition table">
+              <option value="vitaminC">Highest Vitamin C</option>
+              <option value="fiber">Highest Fiber</option>
+              <option value="potassium">Highest Potassium</option>
+              <option value="gi">Lowest Glycemic Index (GI)</option>
+              <option value="calories">Lowest Calories</option>
+            </select>
+          </div>
+          <div class="table-scroll">
+            <table class="nutri-table" id="nutritionTable"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: IDEAS & CURIOSITY HUB ==================== -->
+    <section id="view-ideas" class="view" aria-labelledby="ideas-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Learn · Build · Innovate</span>
+            <h2 id="ideas-heading">Curiosity &amp; Smart Farming Ideas Hub</h2>
+            <p>Practical hacks, DIY organic formulas, interactive quiz, and creative business ideas.</p>
+          </div>
+        </div>
+
+        <div class="ideas-grid" id="ideasGrid"></div>
+
+        <!-- DIY Organic Recipes Dataset -->
+        <div class="hub-block">
+          <div class="section-head section-head-compact">
+            <div>
+              <span class="eyebrow">Zero-Chemical Care</span>
+              <h3 class="subhead-lg">🧪 DIY Organic Fertilizer &amp; Spray Lab</h3>
+            </div>
+            <div class="filter-chips" id="recipeFilters">
+              <button type="button" class="chip active" data-rtype="all">All</button>
+              <button type="button" class="chip" data-rtype="Soil Booster">Soil Booster</button>
+              <button type="button" class="chip" data-rtype="Pest Shield">Pest Shield</button>
+              <button type="button" class="chip" data-rtype="Fungus Guard">Fungus Guard</button>
+              <button type="button" class="chip" data-rtype="Microbe Tonic">Microbe Tonic</button>
+            </div>
+          </div>
+          <div class="recipe-grid" id="recipeGrid"></div>
+        </div>
+
+        <!-- Interactive Quiz -->
+        <div class="hub-block">
+          <div class="quiz-card" id="quizCard"></div>
+        </div>
+
+        <div class="did-you-know-wall">
+          <h3>Fascinating Fruit Facts</h3>
+          <div class="facts-grid" id="allFactsGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: COMPARE ==================== -->
+    <section id="view-compare" class="view" aria-labelledby="compare-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Side-by-Side Planner</span>
+            <h2 id="compare-heading">Compare Two Fruit Plants</h2>
+            <p>Decide what to plant in your backyard, terrace, or farm by comparing growth, water, nutrition, and profit potential.</p>
+          </div>
+        </div>
+
+        <div class="compare-selectors">
+          <div class="select-card">
+            <label for="compareA">Plant A</label>
+            <select id="compareA"></select>
+          </div>
+          <div class="vs-badge" aria-hidden="true">VS</div>
+          <div class="select-card">
+            <label for="compareB">Plant B</label>
+            <select id="compareB"></select>
+          </div>
+        </div>
+
+        <div class="compare-board" id="compareBoard"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button type="button" class="mob-btn active" data-nav="scanner"><span>📷</span><small>Scan</small></button>
+    <button type="button" class="mob-btn" data-nav="library"><span>🌿</span><small>Explore</small></button>
+    <button type="button" class="mob-btn" data-nav="diseases"><span>🩺</span><small>Diseases</small></button>
+    <button type="button" class="mob-btn" data-nav="calendar"><span>📅</span><small>Season</small></button>
+    <button type="button" class="mob-btn" data-nav="ideas"><span>💡</span><small>Ideas</small></button>
+    <button type="button" class="mob-btn" data-nav="compare"><span>⚖️</span><small>Compare</small></button>
+  </nav>
+
+  <!-- Saved & History Drawer -->
+  <div class="modal-backdrop hidden" id="savedModal" role="dialog" aria-modal="true" aria-labelledby="savedModalTitle">
+    <div class="drawer-panel">
+      <div class="modal-head">
+        <h3 id="savedModalTitle">Saved Plants &amp; History</h3>
+        <button type="button" class="icon-btn" data-close="savedModal" aria-label="Close">✕</button>
+      </div>
+      <div class="drawer-tabs">
+        <button type="button" class="drawer-tab active" data-drawer-tab="favorites">❤️ Favorites</button>
+        <button type="button" class="drawer-tab" data-drawer-tab="history">🕒 Scan History</button>
+      </div>
+      <div class="drawer-body" id="savedDrawerBody"></div>
+    </div>
+  </div>
+
+  <!-- API Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="dialog-panel">
+      <div class="modal-head">
+        <h3 id="settingsModalTitle">AI Vision Backend Settings</h3>
+        <button type="button" class="icon-btn" data-close="settingsModal" aria-label="Close">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="info-callout" id="backendStatusBox">
+          <strong>Checking backend connection…</strong>
+          <p>
+            Start <code>backend/server.js</code> on <code>http://localhost:5000</code> to enable
+            persistent storage, server exports, and live Gemini Vision identification.
+          </p>
+        </div>
+        <div class="form-group">
+          <label for="apiEndpointInput">Backend Server URL</label>
+          <input
+            type="url"
+            id="apiEndpointInput"
+            placeholder="http://localhost:5000"
+          />
+          <small>Default: <code>http://localhost:5000</code> (or same origin when served by Express). Never put secret API keys in frontend code.</small>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn btn-primary" id="saveSettingsBtn" type="button">Save &amp; Reconnect</button>
+          <button class="btn btn-ghost" id="testConnectionBtn" type="button">🔄 Test Connection</button>
+          <button class="btn btn-ghost" data-close="settingsModal" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Plant Modal -->
+  <div class="modal-backdrop hidden" id="addPlantModal" role="dialog" aria-modal="true" aria-labelledby="addPlantTitle">
+    <div class="dialog-panel dialog-wide">
+      <div class="modal-head">
+        <h3 id="addPlantTitle">➕ Add Custom Fruit Plant</h3>
+        <button type="button" class="icon-btn" data-close="addPlantModal" aria-label="Close">✕</button>
+      </div>
+      <form class="dialog-body" id="addPlantForm">
+        <p class="modal-lead">
+          Contribute your own local plant/tree to the encyclopedia! Saved automatically in your browser.
+        </p>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="cpName">Plant Name *</label>
+            <input type="text" id="cpName" required placeholder="e.g. Jamun" />
+          </div>
+          <div class="form-group">
+            <label for="cpLocal">Local / Telugu Name</label>
+            <input type="text" id="cpLocal" placeholder="e.g. నేరేడు (Neredu)" />
+          </div>
+          <div class="form-group">
+            <label for="cpSci">Scientific Name</label>
+            <input type="text" id="cpSci" placeholder="e.g. Syzygium cumini" />
+          </div>
+          <div class="form-group">
+            <label for="cpFamily">Botanical Family</label>
+            <input type="text" id="cpFamily" placeholder="e.g. Myrtaceae" />
+          </div>
+          <div class="form-group">
+            <label for="cpCategory">Category</label>
+            <select id="cpCategory" class="form-select">
+              <option value="tropical">Tropical</option>
+              <option value="arid">Dry / Arid</option>
+              <option value="citrus">Citrus</option>
+              <option value="berry">Berry &amp; Vine</option>
+              <option value="temperate">Temperate</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cpEmoji">Emoji Icon</label>
+            <input type="text" id="cpEmoji" maxlength="4" value="🍑" />
+          </div>
+        </div>
+        <div class="form-group mt-sm">
+          <label for="cpSummary">Short Description &amp; Useful Features *</label>
+          <textarea id="cpSummary" rows="2" required placeholder="Key benefits, taste, or why this fruit is special…"></textarea>
+        </div>
+        <div class="form-grid-2 mt-sm">
+          <div class="form-group">
+            <label for="cpDisease">Common Disease Name</label>
+            <input type="text" id="cpDisease" placeholder="e.g. Leaf Spot" />
+          </div>
+          <div class="form-group">
+            <label for="cpRemedy">Organic Remedy</label>
+            <input type="text" id="cpRemedy" placeholder="e.g. Neem oil spray 5 ml/L" />
+          </div>
+        </div>
+        <div class="form-group mt-sm">
+          <label for="cpFact">Interesting Fact / New Idea</label>
+          <input type="text" id="cpFact" placeholder="e.g. Great natural antioxidant & shade tree!" />
+        </div>
+        <label class="checkbox-line">
+          <input type="checkbox" id="cpPot" />
+          <span>Suitable for terrace pots / containers</span>
+        </label>
+        <div class="dialog-actions">
+          <button class="btn btn-primary" type="submit">Save Plant to Library</button>
+          <button class="btn btn-ghost" data-close="addPlantModal" type="button">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>FruitCare AI</strong> · Built for curious minds, farmers, students &amp; home gardeners.
+      </div>
+      <div class="footer-note">
+        Always verify chemical dosages with a local agricultural officer. Organic remedies shown first.
+      </div>
+    </div>
+  </footer>
+
+  <script src="data/plants.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
